@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한국어 ↔ 태국어 채팅</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans KR', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0066cc, #00aaff);
+      color: white;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header span { font-size: 13px; font-weight: 400; opacity: 0.85; display: block; margin-top: 2px; }
+
+    /* 발신자 선택 탭 */
+    .sender-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 2px solid #e0e7ef;
+    }
+
+    .sender-tab {
+      flex: 1;
+      padding: 11px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #888;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .sender-tab.active-ko {
+      color: #0066cc;
+      border-bottom-color: #0066cc;
+      background: #f0f7ff;
+    }
+
+    .sender-tab.active-th {
+      color: #d4000e;
+      border-bottom-color: #d4000e;
+      background: #fff5f5;
+    }
+
+    /* 채팅 영역 */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 말풍선 공통 */
+    .bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+
+    .bubble-wrap.right { align-self: flex-end; align-items: flex-end; }
+    .bubble-wrap.left  { align-self: flex-start; align-items: flex-start; }
+
+    .sender-label {
+      font-size: 11px;
+      color: #999;
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    /* 내 메시지 (한국어) - 오른쪽 파란색 */
+    .bubble.ko-original {
+      background: #0066cc;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.ko-translation {
+      background: #d6eaff;
+      color: #003d80;
+      border-top-right-radius: 4px;
+      font-size: 13.5px;
+      margin-top: 4px;
+      border-bottom-right-radius: 18px;
+    }
+
+    /* 태국 학생 메시지 - 왼쪽 붉은계열 */
+    .bubble.th-original {
+      background: #d4000e;
+      color: white;
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble.th-translation {
+      background: #ffe4e4;
+      color: #7a0006;
+      border-top-left-radius: 4px;
+      font-size: 13.5px;
+      margin-top: 4px;
+      border-bottom-left-radius: 18px;
+    }
+
+    .translation-label {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-bottom: 3px;
+    }
+
+    /* 번역 중 표시 */
+    .translating {
+      font-size: 12px;
+      color: #aaa;
+      padding: 4px 8px;
+      font-style: italic;
+    }
+
+    /* 입력창 */
+    .input-area {
+      background: #fff;
+      border-top: 1px solid #dde3ed;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    #msg-input {
+      flex: 1;
+      border: 1.5px solid #c8d5e8;
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 15px;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      max-height: 120px;
+      overflow-y: auto;
+      transition: border-color 0.2s;
+      line-height: 1.4;
+    }
+
+    #msg-input:focus { border-color: #0066cc; }
+
+    #send-btn {
+      background: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    #send-btn:hover { background: #0052a3; }
+    #send-btn:active { transform: scale(0.93); }
+
+    #send-btn.th-mode { background: #d4000e; }
+    #send-btn.th-mode:hover { background: #a80010; }
+
+    .hint {
+      font-size: 11.5px;
+      color: #aaa;
+      text-align: center;
+      padding: 4px 0 0;
+    }
+
+    /* 스크롤바 */
+    #chat::-webkit-scrollbar { width: 5px; }
+    #chat::-webkit-scrollbar-track { background: transparent; }
+    #chat::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  🇰🇷 ↔ 🇹🇭 한국어 · 태국어 채팅
+  <span>입력한 메시지가 자동으로 번역됩니다</span>
+</header>
+
+<!-- 발신자 탭 -->
+<div class="sender-tabs">
+  <div class="sender-tab active-ko" id="tab-ko" onclick="setMode('ko')">
+    🇰🇷 나 (한국어 입력)
+  </div>
+  <div class="sender-tab" id="tab-th" onclick="setMode('th')">
+    🇹🇭 태국 학생 (ภาษาไทย)
+  </div>
+</div>
+
+<!-- 채팅창 -->
+<div id="chat">
+  <div style="text-align:center; color:#bbb; font-size:13px; margin-top:20px;">
+    메시지를 입력하세요 · พิมพ์ข้อความ
+  </div>
+</div>
+
+<!-- 입력창 -->
+<div class="input-area">
+  <textarea id="msg-input" rows="1" placeholder="한국어로 입력하세요…"></textarea>
+  <button id="send-btn" onclick="sendMessage()">➤</button>
+</div>
+<div class="hint" id="hint-text">위 탭에서 발신자를 선택하세요</div>
+
+<script>
+  let currentMode = 'ko'; // 'ko' | 'th'
+
+  function setMode(mode) {
+    currentMode = mode;
+    const tabKo = document.getElementById('tab-ko');
+    const tabTh = document.getElementById('tab-th');
+    const input = document.getElementById('msg-input');
+    const btn   = document.getElementById('send-btn');
+    const hint  = document.getElementById('hint-text');
+
+    tabKo.className = 'sender-tab' + (mode === 'ko' ? ' active-ko' : '');
+    tabTh.className = 'sender-tab' + (mode === 'th' ? ' active-th' : '');
+    btn.className   = 'send-btn' + (mode === 'th' ? ' th-mode' : '');
+
+    if (mode === 'ko') {
+      input.placeholder = '한국어로 입력하세요…';
+      hint.textContent  = '입력 후 Enter 또는 ➤ 버튼으로 전송';
+    } else {
+      input.placeholder = 'พิมพ์ข้อความภาษาไทย…';
+      hint.textContent  = 'กด Enter หรือปุ่ม ➤ เพื่อส่ง';
+    }
+    input.focus();
+  }
+
+  // Enter로 전송 (Shift+Enter는 줄바꿈)
+  document.getElementById('msg-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // 자동 높이 조절
+  document.getElementById('msg-input').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+  });
+
+  async function translate(text, from, to) {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.responseStatus === 200) {
+      return data.responseData.translatedText;
+    }
+    throw new Error('번역 실패');
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('msg-input');
+    const text  = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+
+    const chat = document.getElementById('chat');
+
+    if (currentMode === 'ko') {
+      // --- 나 (한국어 → 태국어) ---
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap right';
+
+      const label = document.createElement('div');
+      label.className = 'sender-label';
+      label.textContent = '나';
+
+      const bOrig = document.createElement('div');
+      bOrig.className = 'bubble ko-original';
+      bOrig.textContent = text;
+
+      const bTrans = document.createElement('div');
+      bTrans.className = 'bubble ko-translation translating';
+      bTrans.textContent = '번역 중…';
+
+      wrap.appendChild(label);
+      wrap.appendChild(bOrig);
+      wrap.appendChild(bTrans);
+      chat.appendChild(wrap);
+      scrollBottom();
+
+      try {
+        const translated = await translate(text, 'ko', 'th');
+        bTrans.className = 'bubble ko-translation';
+        bTrans.innerHTML = `<span class="translation-label">🇹🇭 태국어</span><br>${translated}`;
+      } catch {
+        bTrans.className = 'bubble ko-translation';
+        bTrans.textContent = '(번역 오류)';
+      }
+
+    } else {
+      // --- 태국 학생 (태국어 → 한국어) ---
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap left';
+
+      const label = document.createElement('div');
+      label.className = 'sender-label';
+      label.textContent = '태국 친구';
+
+      const bOrig = document.createElement('div');
+      bOrig.className = 'bubble th-original';
+      bOrig.textContent = text;
+
+      const bTrans = document.createElement('div');
+      bTrans.className = 'bubble th-translation translating';
+      bTrans.textContent = '번역 중…';
+
+      wrap.appendChild(label);
+      wrap.appendChild(bOrig);
+      wrap.appendChild(bTrans);
+      chat.appendChild(wrap);
+      scrollBottom();
+
+      try {
+        const translated = await translate(text, 'th', 'ko');
+        bTrans.className = 'bubble th-translation';
+        bTrans.innerHTML = `<span class="translation-label">🇰🇷 한국어</span><br>${translated}`;
+      } catch {
+        bTrans.className = 'bubble th-translation';
+        bTrans.textContent = '(번역 오류)';
+      }
+    }
+
+    scrollBottom();
+  }
+
+  function scrollBottom() {
+    const chat = document.getElementById('chat');
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // 초기 포커스
+  document.getElementById('msg-input').focus();
+</script>
+
+</body>
+</html>
