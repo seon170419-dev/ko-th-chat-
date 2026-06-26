@@ -10,75 +10,201 @@
     body {
       font-family: 'Segoe UI', 'Noto Sans KR', sans-serif;
       background: #f0f4f8;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── 전체 레이아웃 ── */
+    .app {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* ── 사이드바 ── */
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: #1b2640;
+      color: #e8eaf0;
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-title {
+      padding: 18px 14px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      opacity: 0.7;
+      text-transform: uppercase;
+    }
+
+    .new-chat-btn {
+      margin: 0 10px 10px;
+      padding: 9px 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: #e8eaf0;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+    }
+    .new-chat-btn:hover { background: rgba(255,255,255,0.15); }
+
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px 12px;
+    }
+
+    .conv-list::-webkit-scrollbar { width: 4px; }
+    .conv-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    .conv-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .conv-item:hover { background: rgba(255,255,255,0.08); }
+    .conv-item.active { background: rgba(255,255,255,0.14); }
+
+    .conv-icon { font-size: 15px; flex-shrink: 0; }
+
+    .conv-info { flex: 1; overflow: hidden; }
+
+    .conv-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conv-preview {
+      font-size: 11px;
+      opacity: 0.5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .conv-delete {
+      opacity: 0;
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      line-height: 1;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .conv-item:hover .conv-delete { opacity: 1; }
+    .conv-delete:hover { color: #ff6b6b !important; }
+
+    .sidebar-footer {
+      padding: 10px 14px;
+      font-size: 11px;
+      opacity: 0.4;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    /* ── 메인 영역 ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     header {
       background: linear-gradient(135deg, #0066cc, #00aaff);
       color: white;
-      padding: 14px 20px;
+      padding: 13px 20px;
       text-align: center;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    header span {
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.85;
+      display: block;
+      margin-top: 2px;
     }
 
-    header span { font-size: 13px; font-weight: 400; opacity: 0.85; display: block; margin-top: 2px; }
-
-    /* 발신자 선택 탭 */
+    /* ── 발신자 탭 ── */
     .sender-tabs {
       display: flex;
       background: #fff;
       border-bottom: 2px solid #e0e7ef;
+      flex-shrink: 0;
     }
-
     .sender-tab {
       flex: 1;
-      padding: 11px;
+      padding: 10px;
       text-align: center;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: #888;
       border-bottom: 3px solid transparent;
       transition: all 0.2s;
     }
+    .sender-tab.active-ko { color: #0066cc; border-bottom-color: #0066cc; background: #f0f7ff; }
+    .sender-tab.active-th { color: #d4000e; border-bottom-color: #d4000e; background: #fff5f5; }
 
-    .sender-tab.active-ko {
-      color: #0066cc;
-      border-bottom-color: #0066cc;
-      background: #f0f7ff;
-    }
-
-    .sender-tab.active-th {
-      color: #d4000e;
-      border-bottom-color: #d4000e;
-      background: #fff5f5;
-    }
-
-    /* 채팅 영역 */
+    /* ── 채팅 영역 ── */
     #chat {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 12px;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    /* 날짜 구분선 */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #b0bbc8;
+      gap: 8px;
+      margin-top: 40px;
+    }
+    .empty-state .icon { font-size: 36px; }
+    .empty-state p { font-size: 13.5px; }
+
+    /* ── 날짜 구분선 ── */
     .date-separator {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 6px 0;
-      color: #aaa;
-      font-size: 12px;
+      color: #aab;
+      font-size: 11.5px;
+      margin: 4px 0;
     }
-
     .date-separator::before,
     .date-separator::after {
       content: '';
@@ -87,36 +213,33 @@
       background: #d8e2ee;
     }
 
-    /* 말풍선 그룹 */
+    /* ── 말풍선 ── */
     .bubble-wrap {
       display: flex;
       flex-direction: column;
-      max-width: 78%;
+      max-width: 76%;
     }
-
     .bubble-wrap.right { align-self: flex-end; align-items: flex-end; }
     .bubble-wrap.left  { align-self: flex-start; align-items: flex-start; }
 
     .sender-label {
       font-size: 11px;
-      color: #999;
+      color: #9aa;
       margin-bottom: 3px;
       padding: 0 4px;
     }
 
-    /* 말풍선 + 시간을 나란히 놓는 행 */
     .bubble-row {
       display: flex;
       align-items: flex-end;
       gap: 5px;
     }
-
     .bubble-wrap.right .bubble-row { flex-direction: row-reverse; }
     .bubble-wrap.left  .bubble-row { flex-direction: row; }
 
     .msg-time {
-      font-size: 10.5px;
-      color: #b0b8c8;
+      font-size: 10px;
+      color: #b8c4d0;
       white-space: nowrap;
       padding-bottom: 2px;
       flex-shrink: 0;
@@ -127,55 +250,26 @@
       border-radius: 18px;
       line-height: 1.55;
       word-break: break-word;
+      font-size: 14.5px;
     }
 
-    /* 내 메시지 (한국어) - 오른쪽 파란색 */
-    .bubble.ko-original {
-      background: #0066cc;
-      color: white;
-      border-bottom-right-radius: 4px;
-    }
-
+    .bubble.ko-original { background: #0066cc; color: white; border-bottom-right-radius: 4px; }
     .bubble.ko-translation {
-      background: #d6eaff;
-      color: #003d80;
-      border-top-right-radius: 4px;
-      font-size: 13.5px;
-      margin-top: 4px;
-      border-bottom-right-radius: 18px;
+      background: #d6eaff; color: #003d80;
+      border-top-right-radius: 4px; border-bottom-right-radius: 18px;
+      font-size: 13px; margin-top: 4px;
     }
-
-    /* 태국 학생 메시지 - 왼쪽 붉은계열 */
-    .bubble.th-original {
-      background: #d4000e;
-      color: white;
-      border-bottom-left-radius: 4px;
-    }
-
+    .bubble.th-original { background: #d4000e; color: white; border-bottom-left-radius: 4px; }
     .bubble.th-translation {
-      background: #ffe4e4;
-      color: #7a0006;
-      border-top-left-radius: 4px;
-      font-size: 13.5px;
-      margin-top: 4px;
-      border-bottom-left-radius: 18px;
+      background: #ffe4e4; color: #7a0006;
+      border-top-left-radius: 4px; border-bottom-left-radius: 18px;
+      font-size: 13px; margin-top: 4px;
     }
 
-    .translation-label {
-      font-size: 11px;
-      opacity: 0.7;
-      margin-bottom: 3px;
-    }
+    .translation-label { font-size: 11px; opacity: 0.65; margin-bottom: 2px; }
+    .translating { font-size: 12px; color: #aaa; font-style: italic; }
 
-    /* 번역 중 표시 */
-    .translating {
-      font-size: 12px;
-      color: #aaa;
-      padding: 4px 8px;
-      font-style: italic;
-    }
-
-    /* 입력창 */
+    /* ── 입력창 ── */
     .input-area {
       background: #fff;
       border-top: 1px solid #dde3ed;
@@ -183,13 +277,14 @@
       display: flex;
       gap: 8px;
       align-items: flex-end;
+      flex-shrink: 0;
     }
 
     #msg-input {
       flex: 1;
       border: 1.5px solid #c8d5e8;
       border-radius: 22px;
-      padding: 10px 16px;
+      padding: 9px 16px;
       font-size: 15px;
       resize: none;
       outline: none;
@@ -199,7 +294,6 @@
       transition: border-color 0.2s;
       line-height: 1.4;
     }
-
     #msg-input:focus { border-color: #0066cc; }
 
     #send-btn {
@@ -207,9 +301,9 @@
       color: white;
       border: none;
       border-radius: 50%;
-      width: 44px;
-      height: 44px;
-      font-size: 20px;
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -217,231 +311,392 @@
       flex-shrink: 0;
       transition: background 0.2s, transform 0.1s;
     }
-
     #send-btn:hover { background: #0052a3; }
-    #send-btn:active { transform: scale(0.93); }
-
+    #send-btn:active { transform: scale(0.92); }
     #send-btn.th-mode { background: #d4000e; }
     #send-btn.th-mode:hover { background: #a80010; }
 
     .hint {
-      font-size: 11.5px;
-      color: #aaa;
+      font-size: 11px;
+      color: #bbb;
       text-align: center;
-      padding: 4px 0 0;
+      padding: 3px 0 4px;
+      flex-shrink: 0;
+      background: #fff;
     }
+
+    /* ── 대화 이름 편집 모달 ── */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 14px;
+      padding: 22px 24px;
+      width: 320px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .modal h3 { font-size: 15px; margin-bottom: 12px; color: #222; }
+    .modal input {
+      width: 100%;
+      border: 1.5px solid #c8d5e8;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .modal input:focus { border-color: #0066cc; }
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: flex-end;
+    }
+    .modal-btns button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .btn-cancel { background: #f0f2f5; color: #555; }
+    .btn-ok { background: #0066cc; color: white; font-weight: 600; }
 
     /* 스크롤바 */
     #chat::-webkit-scrollbar { width: 5px; }
     #chat::-webkit-scrollbar-track { background: transparent; }
     #chat::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+    /* 모바일 대응 */
+    @media (max-width: 600px) {
+      .sidebar { width: 200px; min-width: 200px; }
+    }
   </style>
 </head>
 <body>
 
-<header>
-  🇰🇷 ↔ 🇹🇭 한국어 · 태국어 채팅
-  <span>입력한 메시지가 자동으로 번역됩니다</span>
-</header>
+<div class="app">
 
-<!-- 발신자 탭 -->
-<div class="sender-tabs">
-  <div class="sender-tab active-ko" id="tab-ko" onclick="setMode('ko')">
-    🇰🇷 나 (한국어 입력)
+  <!-- ── 사이드바 ── -->
+  <div class="sidebar">
+    <div class="sidebar-title">💬 대화 목록</div>
+    <button class="new-chat-btn" onclick="newConversation()">
+      ✏️ 새 대화 시작
+    </button>
+    <div class="conv-list" id="conv-list"></div>
+    <div class="sidebar-footer">각 기기에 대화가 저장됩니다</div>
   </div>
-  <div class="sender-tab" id="tab-th" onclick="setMode('th')">
-    🇹🇭 태국 학생 (ภาษาไทย)
+
+  <!-- ── 메인 영역 ── -->
+  <div class="main">
+    <header>
+      🇰🇷 ↔ 🇹🇭 한국어 · 태국어 채팅
+      <span>입력한 메시지가 자동으로 번역됩니다</span>
+    </header>
+
+    <div class="sender-tabs">
+      <div class="sender-tab active-ko" id="tab-ko" onclick="setMode('ko')">
+        🇰🇷 나 (한국어 입력)
+      </div>
+      <div class="sender-tab" id="tab-th" onclick="setMode('th')">
+        🇹🇭 태국 학생 (ภาษาไทย)
+      </div>
+    </div>
+
+    <div id="chat"></div>
+
+    <div class="input-area">
+      <textarea id="msg-input" rows="1" placeholder="한국어로 입력하세요…"></textarea>
+      <button id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="hint" id="hint-text">입력 후 Enter 또는 ➤ 버튼으로 전송</div>
   </div>
 </div>
 
-<!-- 채팅창 -->
-<div id="chat">
-  <div style="text-align:center; color:#bbb; font-size:13px; margin-top:20px;">
-    메시지를 입력하세요 · พิมพ์ข้อความ
+<!-- 대화 이름 변경 모달 -->
+<div class="modal-bg" id="rename-modal">
+  <div class="modal">
+    <h3>대화 이름 변경</h3>
+    <input type="text" id="rename-input" maxlength="40" />
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeRename()">취소</button>
+      <button class="btn-ok" onclick="confirmRename()">변경</button>
+    </div>
   </div>
 </div>
-
-<!-- 입력창 -->
-<div class="input-area">
-  <textarea id="msg-input" rows="1" placeholder="한국어로 입력하세요…"></textarea>
-  <button id="send-btn" onclick="sendMessage()">➤</button>
-</div>
-<div class="hint" id="hint-text">위 탭에서 발신자를 선택하세요</div>
 
 <script>
+  // ── 상태 ──────────────────────────────────────────
+  let conversations = [];   // [{ id, name, messages: [{mode,text,translation,time,dateLabel}] }]
+  let currentId = null;
   let currentMode = 'ko';
-  let lastDateStr = '';
+  let renameTargetId = null;
 
-  function setMode(mode) {
-    currentMode = mode;
-    const tabKo = document.getElementById('tab-ko');
-    const tabTh = document.getElementById('tab-th');
-    const input = document.getElementById('msg-input');
-    const btn   = document.getElementById('send-btn');
-    const hint  = document.getElementById('hint-text');
+  // ── 로컬스토리지 ──────────────────────────────────
+  const STORE_KEY = 'ko_th_chat_v1';
 
-    tabKo.className = 'sender-tab' + (mode === 'ko' ? ' active-ko' : '');
-    tabTh.className = 'sender-tab' + (mode === 'th' ? ' active-th' : '');
-    btn.className   = (mode === 'th' ? 'th-mode' : '');
-
-    if (mode === 'ko') {
-      input.placeholder = '한국어로 입력하세요…';
-      hint.textContent  = '입력 후 Enter 또는 ➤ 버튼으로 전송';
-    } else {
-      input.placeholder = 'พิมพ์ข้อความภาษาไทย…';
-      hint.textContent  = 'กด Enter หรือปุ่ม ➤ เพื่อส่ง';
-    }
-    input.focus();
+  function save() {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ conversations, currentId }));
   }
 
-  document.getElementById('msg-input').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        conversations = data.conversations || [];
+        currentId    = data.currentId || null;
+      }
+    } catch(e) { conversations = []; currentId = null; }
+
+    if (conversations.length === 0) {
+      createNewConv();   // 첫 방문: 자동으로 대화 하나 생성
+    } else {
+      if (!conversations.find(c => c.id === currentId)) {
+        currentId = conversations[conversations.length - 1].id;
+      }
     }
+  }
+
+  // ── 대화 관리 ──────────────────────────────────────
+  function createNewConv() {
+    const now  = new Date();
+    const name = now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) + ' ' +
+                 now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const conv = { id: Date.now().toString(), name, messages: [] };
+    conversations.push(conv);
+    currentId = conv.id;
+    return conv;
+  }
+
+  function newConversation() {
+    createNewConv();
+    save();
+    renderSidebar();
+    renderChat();
+    document.getElementById('msg-input').focus();
+  }
+
+  function switchConv(id) {
+    currentId = id;
+    save();
+    renderSidebar();
+    renderChat();
+    document.getElementById('msg-input').focus();
+  }
+
+  function deleteConv(id, e) {
+    e.stopPropagation();
+    if (!confirm('이 대화를 삭제할까요?')) return;
+    conversations = conversations.filter(c => c.id !== id);
+    if (conversations.length === 0) {
+      createNewConv();
+    } else if (currentId === id) {
+      currentId = conversations[conversations.length - 1].id;
+    }
+    save();
+    renderSidebar();
+    renderChat();
+  }
+
+  function openRename(id, e) {
+    e.stopPropagation();
+    renameTargetId = id;
+    const conv = conversations.find(c => c.id === id);
+    const inp = document.getElementById('rename-input');
+    inp.value = conv.name;
+    document.getElementById('rename-modal').classList.add('open');
+    setTimeout(() => { inp.select(); }, 50);
+  }
+
+  function closeRename() {
+    document.getElementById('rename-modal').classList.remove('open');
+    renameTargetId = null;
+  }
+
+  function confirmRename() {
+    const val = document.getElementById('rename-input').value.trim();
+    if (!val) return;
+    const conv = conversations.find(c => c.id === renameTargetId);
+    if (conv) conv.name = val;
+    save();
+    renderSidebar();
+    closeRename();
+  }
+
+  document.getElementById('rename-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') confirmRename();
+    if (e.key === 'Escape') closeRename();
+  });
+  document.getElementById('rename-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeRename();
   });
 
+  // ── 렌더링 ────────────────────────────────────────
+  function renderSidebar() {
+    const list = document.getElementById('conv-list');
+    list.innerHTML = '';
+
+    // 최신 순으로 표시
+    const sorted = [...conversations].reverse();
+
+    sorted.forEach(conv => {
+      const lastMsg = conv.messages[conv.messages.length - 1];
+      const preview = lastMsg ? lastMsg.text : '대화 없음';
+
+      const item = document.createElement('div');
+      item.className = 'conv-item' + (conv.id === currentId ? ' active' : '');
+      item.onclick = () => switchConv(conv.id);
+
+      item.innerHTML = `
+        <div class="conv-icon">${conv.messages.length === 0 ? '💬' : (conv.messages[conv.messages.length-1].mode === 'ko' ? '🇰🇷' : '🇹🇭')}</div>
+        <div class="conv-info">
+          <div class="conv-name">${escHtml(conv.name)}</div>
+          <div class="conv-preview">${escHtml(preview)}</div>
+        </div>
+        <button class="conv-delete" title="이름 변경" onclick="openRename('${conv.id}', event)">✏️</button>
+        <button class="conv-delete" title="삭제" onclick="deleteConv('${conv.id}', event)">✕</button>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function renderChat() {
+    const chat = document.getElementById('chat');
+    chat.innerHTML = '';
+
+    const conv = conversations.find(c => c.id === currentId);
+    if (!conv || conv.messages.length === 0) {
+      chat.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">💬</div>
+          <p>메시지를 입력해 대화를 시작하세요</p>
+          <p style="font-size:12px; opacity:0.7">พิมพ์ข้อความเพื่อเริ่มการสนทนา</p>
+        </div>`;
+      return;
+    }
+
+    let lastDateLabel = '';
+
+    conv.messages.forEach(msg => {
+      // 날짜 구분선
+      if (msg.dateLabel && msg.dateLabel !== lastDateLabel) {
+        lastDateLabel = msg.dateLabel;
+        const sep = document.createElement('div');
+        sep.className = 'date-separator';
+        sep.textContent = msg.dateLabel;
+        chat.appendChild(sep);
+      }
+
+      const isKo = msg.mode === 'ko';
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap ' + (isKo ? 'right' : 'left');
+
+      const label = document.createElement('div');
+      label.className = 'sender-label';
+      label.textContent = isKo ? '나' : '태국 친구';
+
+      const row = document.createElement('div');
+      row.className = 'bubble-row';
+
+      const time = document.createElement('span');
+      time.className = 'msg-time';
+      time.textContent = msg.time || '';
+
+      const bOrig = document.createElement('div');
+      bOrig.className = 'bubble ' + (isKo ? 'ko-original' : 'th-original');
+      bOrig.textContent = msg.text;
+
+      if (isKo) { row.appendChild(time); row.appendChild(bOrig); }
+      else       { row.appendChild(bOrig); row.appendChild(time); }
+
+      const bTrans = document.createElement('div');
+      bTrans.className = 'bubble ' + (isKo ? 'ko-translation' : 'th-translation');
+      if (msg.translation) {
+        const flag = isKo ? '🇹🇭 태국어' : '🇰🇷 한국어';
+        bTrans.innerHTML = `<span class="translation-label">${flag}</span><br>${escHtml(msg.translation)}`;
+      } else {
+        bTrans.classList.add('translating');
+        bTrans.textContent = '번역 중…';
+      }
+
+      wrap.appendChild(label);
+      wrap.appendChild(row);
+      wrap.appendChild(bTrans);
+      chat.appendChild(wrap);
+    });
+
+    scrollBottom();
+  }
+
+  // ── 입력 모드 전환 ─────────────────────────────────
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('tab-ko').className = 'sender-tab' + (mode === 'ko' ? ' active-ko' : '');
+    document.getElementById('tab-th').className = 'sender-tab' + (mode === 'th' ? ' active-th' : '');
+    document.getElementById('send-btn').className = mode === 'th' ? 'th-mode' : '';
+    document.getElementById('msg-input').placeholder = mode === 'ko' ? '한국어로 입력하세요…' : 'พิมพ์ข้อความภาษาไทย…';
+    document.getElementById('hint-text').textContent = mode === 'ko'
+      ? '입력 후 Enter 또는 ➤ 버튼으로 전송'
+      : 'กด Enter หรือปุ่ม ➤ เพื่อส่ง';
+    document.getElementById('msg-input').focus();
+  }
+
+  document.getElementById('msg-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
   document.getElementById('msg-input').addEventListener('input', function() {
     this.style.height = 'auto';
     this.style.height = Math.min(this.scrollHeight, 120) + 'px';
   });
 
-  function getNow() {
-    return new Date();
-  }
-
-  function getTimeStr(date) {
-    return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-
-  function getDateLabel(date) {
-    return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-  }
-
-  function insertDateSeparatorIfNeeded(chat, date) {
-    const dateStr = getDateLabel(date);
-    if (dateStr !== lastDateStr) {
-      lastDateStr = dateStr;
-      const sep = document.createElement('div');
-      sep.className = 'date-separator';
-      sep.textContent = dateStr;
-      chat.appendChild(sep);
-    }
-  }
-
-  async function translate(text, from, to) {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.responseStatus === 200) {
-      return data.responseData.translatedText;
-    }
-    throw new Error('번역 실패');
-  }
-
+  // ── 메시지 전송 ────────────────────────────────────
   async function sendMessage() {
     const input = document.getElementById('msg-input');
     const text  = input.value.trim();
     if (!text) return;
-
     input.value = '';
     input.style.height = 'auto';
 
-    const chat = document.getElementById('chat');
-    const now  = getNow();
+    const now = new Date();
+    const timeStr  = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const dateLabel = now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 
-    // 날짜 구분선
-    insertDateSeparatorIfNeeded(chat, now);
+    const msg = { mode: currentMode, text, translation: '', time: timeStr, dateLabel };
 
-    const timeStr = getTimeStr(now);
+    const conv = conversations.find(c => c.id === currentId);
+    conv.messages.push(msg);
+    save();
+    renderSidebar();
+    renderChat();
 
-    if (currentMode === 'ko') {
-      // 오른쪽: 나 (한국어 → 태국어)
-      const wrap = document.createElement('div');
-      wrap.className = 'bubble-wrap right';
-
-      const label = document.createElement('div');
-      label.className = 'sender-label';
-      label.textContent = '나';
-
-      // 말풍선 + 시간 행
-      const row = document.createElement('div');
-      row.className = 'bubble-row';
-
-      const time = document.createElement('span');
-      time.className = 'msg-time';
-      time.textContent = timeStr;
-
-      const bOrig = document.createElement('div');
-      bOrig.className = 'bubble ko-original';
-      bOrig.textContent = text;
-
-      row.appendChild(time);
-      row.appendChild(bOrig);
-
-      const bTrans = document.createElement('div');
-      bTrans.className = 'bubble ko-translation translating';
-      bTrans.textContent = '번역 중…';
-
-      wrap.appendChild(label);
-      wrap.appendChild(row);
-      wrap.appendChild(bTrans);
-      chat.appendChild(wrap);
-      scrollBottom();
-
-      try {
-        const translated = await translate(text, 'ko', 'th');
-        bTrans.className = 'bubble ko-translation';
-        bTrans.innerHTML = `<span class="translation-label">🇹🇭 태국어</span><br>${translated}`;
-      } catch {
-        bTrans.className = 'bubble ko-translation';
-        bTrans.textContent = '(번역 오류)';
-      }
-
-    } else {
-      // 왼쪽: 태국 학생 (태국어 → 한국어)
-      const wrap = document.createElement('div');
-      wrap.className = 'bubble-wrap left';
-
-      const label = document.createElement('div');
-      label.className = 'sender-label';
-      label.textContent = '태국 친구';
-
-      const row = document.createElement('div');
-      row.className = 'bubble-row';
-
-      const bOrig = document.createElement('div');
-      bOrig.className = 'bubble th-original';
-      bOrig.textContent = text;
-
-      const time = document.createElement('span');
-      time.className = 'msg-time';
-      time.textContent = timeStr;
-
-      row.appendChild(bOrig);
-      row.appendChild(time);
-
-      const bTrans = document.createElement('div');
-      bTrans.className = 'bubble th-translation translating';
-      bTrans.textContent = '번역 중…';
-
-      wrap.appendChild(label);
-      wrap.appendChild(row);
-      wrap.appendChild(bTrans);
-      chat.appendChild(wrap);
-      scrollBottom();
-
-      try {
-        const translated = await translate(text, 'th', 'ko');
-        bTrans.className = 'bubble th-translation';
-        bTrans.innerHTML = `<span class="translation-label">🇰🇷 한국어</span><br>${translated}`;
-      } catch {
-        bTrans.className = 'bubble th-translation';
-        bTrans.textContent = '(번역 오류)';
-      }
+    // 번역 실행
+    const from = currentMode === 'ko' ? 'ko' : 'th';
+    const to   = currentMode === 'ko' ? 'th' : 'ko';
+    try {
+      msg.translation = await translate(text, from, to);
+    } catch {
+      msg.translation = '(번역 오류)';
     }
+    save();
+    renderChat();
+  }
 
-    scrollBottom();
+  async function translate(text, from, to) {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (data.responseStatus === 200) return data.responseData.translatedText;
+    throw new Error('번역 실패');
   }
 
   function scrollBottom() {
@@ -449,6 +704,16 @@
     chat.scrollTop = chat.scrollHeight;
   }
 
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── 초기화 ────────────────────────────────────────
+  load();
+  renderSidebar();
+  renderChat();
   document.getElementById('msg-input').focus();
 </script>
 
