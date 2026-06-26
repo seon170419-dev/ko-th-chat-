@@ -69,7 +69,25 @@
       gap: 12px;
     }
 
-    /* 말풍선 공통 */
+    /* 날짜 구분선 */
+    .date-separator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    .date-separator::before,
+    .date-separator::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #d8e2ee;
+    }
+
+    /* 말풍선 그룹 */
     .bubble-wrap {
       display: flex;
       flex-direction: column;
@@ -84,6 +102,24 @@
       color: #999;
       margin-bottom: 3px;
       padding: 0 4px;
+    }
+
+    /* 말풍선 + 시간을 나란히 놓는 행 */
+    .bubble-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .bubble-wrap.right .bubble-row { flex-direction: row-reverse; }
+    .bubble-wrap.left  .bubble-row { flex-direction: row; }
+
+    .msg-time {
+      font-size: 10.5px;
+      color: #b0b8c8;
+      white-space: nowrap;
+      padding-bottom: 2px;
+      flex-shrink: 0;
     }
 
     .bubble {
@@ -233,7 +269,8 @@
 <div class="hint" id="hint-text">위 탭에서 발신자를 선택하세요</div>
 
 <script>
-  let currentMode = 'ko'; // 'ko' | 'th'
+  let currentMode = 'ko';
+  let lastDateStr = '';
 
   function setMode(mode) {
     currentMode = mode;
@@ -245,7 +282,7 @@
 
     tabKo.className = 'sender-tab' + (mode === 'ko' ? ' active-ko' : '');
     tabTh.className = 'sender-tab' + (mode === 'th' ? ' active-th' : '');
-    btn.className   = 'send-btn' + (mode === 'th' ? ' th-mode' : '');
+    btn.className   = (mode === 'th' ? 'th-mode' : '');
 
     if (mode === 'ko') {
       input.placeholder = '한국어로 입력하세요…';
@@ -257,7 +294,6 @@
     input.focus();
   }
 
-  // Enter로 전송 (Shift+Enter는 줄바꿈)
   document.getElementById('msg-input').addEventListener('keydown', function(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -265,11 +301,33 @@
     }
   });
 
-  // 자동 높이 조절
   document.getElementById('msg-input').addEventListener('input', function() {
     this.style.height = 'auto';
     this.style.height = Math.min(this.scrollHeight, 120) + 'px';
   });
+
+  function getNow() {
+    return new Date();
+  }
+
+  function getTimeStr(date) {
+    return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function getDateLabel(date) {
+    return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+  }
+
+  function insertDateSeparatorIfNeeded(chat, date) {
+    const dateStr = getDateLabel(date);
+    if (dateStr !== lastDateStr) {
+      lastDateStr = dateStr;
+      const sep = document.createElement('div');
+      sep.className = 'date-separator';
+      sep.textContent = dateStr;
+      chat.appendChild(sep);
+    }
+  }
 
   async function translate(text, from, to) {
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
@@ -290,9 +348,15 @@
     input.style.height = 'auto';
 
     const chat = document.getElementById('chat');
+    const now  = getNow();
+
+    // 날짜 구분선
+    insertDateSeparatorIfNeeded(chat, now);
+
+    const timeStr = getTimeStr(now);
 
     if (currentMode === 'ko') {
-      // --- 나 (한국어 → 태국어) ---
+      // 오른쪽: 나 (한국어 → 태국어)
       const wrap = document.createElement('div');
       wrap.className = 'bubble-wrap right';
 
@@ -300,16 +364,27 @@
       label.className = 'sender-label';
       label.textContent = '나';
 
+      // 말풍선 + 시간 행
+      const row = document.createElement('div');
+      row.className = 'bubble-row';
+
+      const time = document.createElement('span');
+      time.className = 'msg-time';
+      time.textContent = timeStr;
+
       const bOrig = document.createElement('div');
       bOrig.className = 'bubble ko-original';
       bOrig.textContent = text;
+
+      row.appendChild(time);
+      row.appendChild(bOrig);
 
       const bTrans = document.createElement('div');
       bTrans.className = 'bubble ko-translation translating';
       bTrans.textContent = '번역 중…';
 
       wrap.appendChild(label);
-      wrap.appendChild(bOrig);
+      wrap.appendChild(row);
       wrap.appendChild(bTrans);
       chat.appendChild(wrap);
       scrollBottom();
@@ -324,7 +399,7 @@
       }
 
     } else {
-      // --- 태국 학생 (태국어 → 한국어) ---
+      // 왼쪽: 태국 학생 (태국어 → 한국어)
       const wrap = document.createElement('div');
       wrap.className = 'bubble-wrap left';
 
@@ -332,16 +407,26 @@
       label.className = 'sender-label';
       label.textContent = '태국 친구';
 
+      const row = document.createElement('div');
+      row.className = 'bubble-row';
+
       const bOrig = document.createElement('div');
       bOrig.className = 'bubble th-original';
       bOrig.textContent = text;
+
+      const time = document.createElement('span');
+      time.className = 'msg-time';
+      time.textContent = timeStr;
+
+      row.appendChild(bOrig);
+      row.appendChild(time);
 
       const bTrans = document.createElement('div');
       bTrans.className = 'bubble th-translation translating';
       bTrans.textContent = '번역 중…';
 
       wrap.appendChild(label);
-      wrap.appendChild(bOrig);
+      wrap.appendChild(row);
       wrap.appendChild(bTrans);
       chat.appendChild(wrap);
       scrollBottom();
@@ -364,7 +449,6 @@
     chat.scrollTop = chat.scrollHeight;
   }
 
-  // 초기 포커스
   document.getElementById('msg-input').focus();
 </script>
 
